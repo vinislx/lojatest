@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JM Pet — Aqui seu pet é prioridade</title>
+
+  <!-- ── CSS Modules ── -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/store.css">
+  <link rel="stylesheet" href="css/admin-checkout-modals.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     MOBILE NAV DRAWER
+════════════════════════════════════════════ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer__header">
+    <div class="header__logo"><span class="u-orange">JM</span> PET</div>
+    <button class="nav-drawer__close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="nav-drawer__body">
+    <div class="nav-drawer__item nav-drawer__item--active" id="di-todos" onclick="setCategory('todos');setDrawerActive('todos');closeDrawer()"><span class="nav-drawer__item-icon">▪</span> Todos os produtos</div>
+    <div class="nav-drawer__item" id="di-caes" onclick="setCategory('caes');setDrawerActive('caes');closeDrawer()"><span class="nav-drawer__item-icon">🐶</span> Cães</div>
+    <div class="nav-drawer__item" id="di-gatos" onclick="setCategory('gatos');setDrawerActive('gatos');closeDrawer()"><span class="nav-drawer__item-icon">🐱</span> Gatos</div>
+    <div class="nav-drawer__item" id="di-passaros" onclick="setCategory('passaros');setDrawerActive('passaros');closeDrawer()"><span class="nav-drawer__item-icon">🐦</span> Pássaros</div>
+    <div class="nav-drawer__item" id="di-medicamentos" onclick="setCategory('medicamentos');setDrawerActive('medicamentos');closeDrawer()"><span class="nav-drawer__item-icon">💊</span> Medicamentos</div>
+    <div class="nav-drawer__item" id="di-higiene" onclick="setCategory('higiene');setDrawerActive('higiene');closeDrawer()"><span class="nav-drawer__item-icon">🧴</span> Higiene</div>
+    <div class="nav-drawer__item" id="di-agro" onclick="setCategory('agro');setDrawerActive('agro');closeDrawer()"><span class="nav-drawer__item-icon">🌾</span> Agro</div>
+  </div>
+  <div class="nav-drawer__footer">
+    <div style="font-size:12px;color:#888;margin-bottom:8px">Buscar produto</div>
+    <div style="display:flex;border:1px solid #ddd;border-radius:8px;overflow:hidden">
+      <input type="text" id="mobileSearch" placeholder="Ex: ração, coleira..."
+        style="flex:1;border:none;padding:8px 12px;font-size:13px;font-family:'Sora',sans-serif;outline:none"
+        oninput="filterProducts()">
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════ -->
+<div id="loginPage" class="login-page">
+  <div class="login-page__logo"><span>JM</span> PET</div>
+  <div class="login-page__sub">Acesse sua conta</div>
+
+  <!-- Passo 1 — escolha o tipo de acesso -->
+  <div id="loginStep1">
+    <div style="font-size:14px;color:#555;text-align:center;margin-bottom:16px;font-weight:500">Como deseja entrar?</div>
+    <div class="login-type-grid">
+      <div class="login-type-card login-type-card--selected" id="loginCardCliente" onclick="selectLoginType('cliente')">
+        <div class="login-type-card__icon">🛍️</div>
+        <h3>Cliente</h3>
+        <p>Acesse seus pedidos e favoritos</p>
+      </div>
+      <div class="login-type-card" id="loginCardAdmin" onclick="selectLoginType('admin')">
+        <div class="login-type-card__icon">⚙️</div>
+        <h3>Administrador</h3>
+        <p>Gerencie produtos e vendas</p>
+      </div>
+    </div>
+    <div class="login-back" onclick="goToStore()">← Voltar para a loja</div>
+  </div>
+
+  <!-- Passo 2 — formulário de credenciais -->
+  <div id="loginStep2" style="display:none;width:100%;max-width:400px">
+    <div class="login-form">
+      <h2 class="login-form__title" id="loginFormTitle">Entrar como Cliente</h2>
+      <div class="login-form__sub" id="loginFormSub">Use seu e-mail e senha cadastrados</div>
+      <div class="login-field">
+        <label class="login-field__label" id="loginUserLabel">E-mail</label>
+        <input class="login-field__input" type="text" id="loginUser" placeholder="seu@email.com">
+      </div>
+      <div class="login-field">
+        <label class="login-field__label">Senha</label>
+        <input class="login-field__input" type="password" id="loginPass" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <div class="login-error" id="loginError">Usuário ou senha incorretos.</div>
+      <button class="btn btn--primary btn--full btn--lg" onclick="doLogin()">Entrar</button>
+      <div class="login-divider" id="loginDivider">ou</div>
+      <div id="loginRegisterLink" style="text-align:center;font-size:13px;color:#888">
+        Não tem conta?
+        <span style="color:#E8610A;cursor:pointer;font-weight:600" onclick="alert('Cadastro em breve!')">Cadastre-se</span>
+      </div>
+      <div class="login-hint" id="loginHint"></div>
+    </div>
+    <div class="login-back" onclick="backToStep1()">← Escolher outro tipo de acesso</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STORE PAGE
+════════════════════════════════════════════ -->
+<div id="storePage">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header__logo" onclick="goToStore()"><span class="u-orange">JM</span> PET</div>
+    <div class="header__search">
+      <input type="text" placeholder="O que seu pet precisa hoje?" id="searchInput" oninput="filterProducts()">
+      <button onclick="filterProducts()">🔍</button>
+    </div>
+    <div class="header__actions">
+      <div class="hamburger" id="hamburger" onclick="toggleDrawer()">
+        <span></span><span></span><span></span>
+      </div>
+      <button class="icon-btn" onclick="scrollToCart()">
+        🛒 <span class="user-chip__label">Carrinho</span>
+        <span class="icon-btn__badge" id="cartBadge">0</span>
+      </button>
+      <div class="user-chip" id="userChip" onclick="goToLogin()">
+        <div class="user-chip__avatar" id="userAvatar">👤</div>
+        <span class="user-chip__label" id="userLabel">Entrar</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navegação de categorias (desktop) -->
+  <nav class="main-nav" id="mainNav">
+    <div class="main-nav__item main-nav__item--active" id="ni-todos" onclick="setCategory('todos');setNavActive('todos')">▪ Todos</div>
+    <div class="main-nav__item" id="ni-caes" onclick="setCategory('caes');setNavActive('caes')">🐶 Cães</div>
+    <div class="main-nav__item" id="ni-gatos" onclick="setCategory('gatos');setNavActive('gatos')">🐱 Gatos</div>
+    <div class="main-nav__item" id="ni-passaros" onclick="setCategory('passaros');setNavActive('passaros')">🐦 Pássaros</div>
+    <div class="main-nav__item" id="ni-medicamentos" onclick="setCategory('medicamentos');setNavActive('medicamentos')">💊 Medicamentos</div>
+    <div class="main-nav__item" id="ni-higiene" onclick="setCategory('higiene');setNavActive('higiene')">🧴 Higiene</div>
+    <div class="main-nav__item" id="ni-agro" onclick="setCategory('agro');setNavActive('agro')">🌾 Agro</div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__text">
+      <h1>Aqui o seu <span class="u-orange">pet</span> é prioridade.</h1>
+      <p>Tudo em um só lugar com preços especiais para criadores e tutores da região.</p>
+      <div class="hero__badges">
+        <span class="hero__badge">🚚 Entrega na região</span>
+        <span class="hero__badge">💬 Atendimento via WhatsApp</span>
+        <span class="hero__badge">💰 Melhor preço</span>
+      </div>
+      <button class="btn btn--primary"
+        onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">
+        Ver produtos
+      </button>
+    </div>
+    <div class="hero__image"></div>
+  </section>
+
+  <!-- Barra de benefícios -->
+  <div class="benefits">
+    <div class="benefit">
+      <div class="benefit__icon">🚚</div>
+      <div><p class="benefit__title">Entrega rápida</p><span class="benefit__sub">Região de Petrolina</span></div>
+    </div>
+    <div class="benefit">
+      <div class="benefit__icon">💰</div>
+      <div><p class="benefit__title">Melhor preço</p><span class="benefit__sub">Para criadores</span></div>
+    </div>
+    <div class="benefit">
+      <div class="benefit__icon">💬</div>
+      <div><p class="benefit__title">WhatsApp</p><span class="benefit__sub">Atendimento rápido</span></div>
+    </div>
+  </div>
+
+  <!-- Grade de produtos -->
+  <section class="section" id="productsSection">
+    <div class="section__header">
+      <h2 class="section__title">Produtos em destaque</h2>
+      <span id="productCount" class="section__count"></span>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+
+  <!-- Carrinho -->
+  <div class="cart-section" id="cartSection">
+    <h2 class="cart-section__title">🛒 Carrinho de compras</h2>
+    <div class="cart-panel">
+      <h3 class="cart-panel__title">Meu carrinho</h3>
+      <div id="cartItems">
+        <div class="cart-panel__empty">Seu carrinho está vazio. Adicione produtos acima!</div>
+      </div>
+      <div id="cartFooter" style="display:none">
+        <div class="cart-panel__total">
+          <span class="cart-panel__total-label">Total do pedido</span>
+          <strong class="cart-panel__total-value" id="cartTotal">R$ 0,00</strong>
+        </div>
+        <div class="cart-panel__actions">
+          <button class="btn btn--outline" onclick="clearCart()">Limpar</button>
+          <button class="btn btn--primary" style="flex:1" onclick="goToCheckout()">🔒 Ir para o pagamento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__col">
+      <h4><span class="u-orange">JM</span> PET</h4>
+      <p>Aqui seu pet é prioridade.</p>
+      <p class="footer__col--muted">Petrolina – PE</p>
+    </div>
+    <div class="footer__col">
+      <h4>Categorias</h4>
+      <a href="#">Cães</a>
+      <a href="#">Gatos</a>
+      <a href="#">Pássaros</a>
+      <a href="#">Medicamentos</a>
+      <a href="#">Higiene</a>
+      <a href="#">Agro</a>
+    </div>
+    <div class="footer__col">
+      <h4>Contato</h4>
+      <p>WhatsApp: (74) 98822-6804</p>
+      <p>Petrolina – PE</p>
+      <a href="https://wa.me/5574988226804" target="_blank" style="color:#25D366;font-weight:600">💬 Falar no WhatsApp</a>
+    </div>
+  </footer>
+
+  <a class="whatsapp-bar" href="https://wa.me/5574988226804" target="_blank">
+    <p>💬 Fale conosco — (74) 98822-6804</p>
+  </a>
+  <div class="footer-bottom">© 2025 JM Pet. Todos os direitos reservados.</div>
+
+</div><!-- /storePage -->
+
+<!-- ════════════════════════════════════════════
+     CHECKOUT PAGE
+════════════════════════════════════════════ -->
+<div id="checkoutPage" class="checkout-page">
+
+  <!-- Cabeçalho do checkout -->
+  <div class="checkout-header">
+    <div style="font-size:20px;font-weight:700"><span style="color:#E8610A">JM</span> PET</div>
+    <div class="ck-steps-bar" id="checkoutStepsBar"></div>
+    <button class="checkout-header__back" onclick="goToStore()">← Voltar</button>
+  </div>
+
+  <div class="checkout-grid" id="checkoutGrid">
+
+    <!-- Coluna principal (passos) -->
+    <div>
+
+      <!-- Passo 1 — Endereço -->
+      <div id="ck-step1" class="ck-step">
+        <div class="ck-step__title">📍 Endereço de entrega</div>
+        <div class="ck-form-grid">
+          <div class="ck-field ck-field--full"><label>Nome completo *</label>        <input id="ck-name"   type="text"   placeholder="Seu nome completo"></div>
+          <div class="ck-field ck-field--full"><label>CPF *</label>                 <input id="ck-cpf"    type="text"   placeholder="000.000.000-00"  maxlength="14" oninput="maskCPF(this)"></div>
+          <div class="ck-field">              <label>CEP *</label>                  <input id="ck-cep"    type="text"   placeholder="00000-000"        maxlength="9"  oninput="maskCEP(this)" onblur="fetchCEP()"></div>
+          <div class="ck-field ck-field--full"><label>Rua / Endereço *</label>       <input id="ck-rua"    type="text"   placeholder="Rua das Flores, 123"></div>
+          <div class="ck-field">              <label>Número *</label>               <input id="ck-num"    type="text"   placeholder="123"></div>
+          <div class="ck-field">              <label>Complemento</label>            <input id="ck-comp"   type="text"   placeholder="Apto 4B"></div>
+          <div class="ck-field">              <label>Bairro *</label>               <input id="ck-bairro" type="text"   placeholder="Centro"></div>
+          <div class="ck-field">              <label>Cidade *</label>               <input id="ck-cidade" type="text"   placeholder="Petrolina"></div>
+          <div class="ck-field">
+            <label>Estado *</label>
+            <select id="ck-estado">
+              <option value="">Selecione...</option>
+              <option>AC</option><option>AL</option><option>AM</option><option>AP</option><option>BA</option>
+              <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
+              <option>MG</option><option>MS</option><option>MT</option><option>PA</option><option>PB</option>
+              <option selected>PE</option><option>PI</option><option>PR</option><option>RJ</option><option>RN</option>
+              <option>RO</option><option>RR</option><option>RS</option><option>SC</option><option>SE</option>
+              <option>SP</option><option>TO</option>
+            </select>
+          </div>
+          <div class="ck-field ck-field--full"><label>Telefone para entrega *</label><input id="ck-tel"    type="text"   placeholder="(74) 9 9999-9999" maxlength="16" oninput="maskPhone(this)"></div>
+        </div>
+        <div class="ck-step__nav">
+          <button class="btn btn--primary btn--full btn--lg" onclick="goStep(2)">Continuar para pagamento →</button>
+        </div>
+      </div>
+
+      <!-- Passo 2 — Pagamento -->
+      <div id="ck-step2" class="ck-step" style="display:none">
+        <div class="ck-step__title">💳 Forma de pagamento</div>
+
+        <!-- Abas de método -->
+        <div class="pay-methods">
+          <div class="pay-tab active" id="ptab-pix" onclick="selectPayMethod('pix')">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M8 16l8-8 8 8-8 8z" fill="#32BCAD"/><path d="M16 8l4 4-4 4-4-4z" fill="#1fa99a"/></svg>
+            Pix
+          </div>
+          <div class="pay-tab" id="ptab-card" onclick="selectPayMethod('card')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="3"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Cartão
+          </div>
+          <div class="pay-tab" id="ptab-boleto" onclick="selectPayMethod('boleto')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="10" y1="8" x2="10" y2="16"/><line x1="13" y1="8" x2="13" y2="16"/><line x1="16" y1="8" x2="17" y2="16"/></svg>
+            Boleto
+          </div>
+          <div class="pay-tab" id="ptab-whatsapp" onclick="selectPayMethod('whatsapp')" style="border-color:#25D366">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.556 4.122 1.528 5.854L0 24l6.335-1.652A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.652-.492-5.187-1.355l-.372-.22-3.762.981.999-3.671-.243-.384A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+            WhatsApp
+          </div>
+        </div>
+
+        <!-- Painel PIX -->
+        <div id="pay-pix" class="pay-panel">
+          <div style="text-align:center;padding:20px 0">
+            <div style="font-size:14px;color:#555;margin-bottom:20px">Escaneie o QR Code ou copie a chave Pix</div>
+            <div style="width:160px;height:160px;margin:0 auto 16px;background:#f0f0f0;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px dashed #ddd">
+              <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="120" fill="white"/>
+                <g fill="#1a1a1a">
+                  <rect x="10" y="10" width="40" height="40" rx="4"/><rect x="15" y="15" width="30" height="30" rx="2" fill="white"/>
+                  <rect x="20" y="20" width="20" height="20" rx="1"/>
+                  <rect x="70" y="10" width="40" height="40" rx="4"/><rect x="75" y="15" width="30" height="30" rx="2" fill="white"/>
+                  <rect x="80" y="20" width="20" height="20" rx="1"/>
+                  <rect x="10" y="70" width="40" height="40" rx="4"/><rect x="15" y="75" width="30" height="30" rx="2" fill="white"/>
+                  <rect x="20" y="80" width="20" height="20" rx="1"/>
+                  <rect x="55" y="10" width="6" height="6"/><rect x="55" y="20" width="6" height="6"/><rect x="55" y="30" width="6" height="6"/>
+                  <rect x="55" y="55" width="6" height="6"/><rect x="65" y="55" width="6" height="6"/><rect x="75" y="55" width="6" height="6"/>
+                  <rect x="55" y="65" width="6" height="6"/><rect x="85" y="65" width="6" height="6"/><rect x="95" y="65" width="6" height="6"/>
+                  <rect x="55" y="75" width="6" height="6"/><rect x="65" y="75" width="6" height="6"/><rect x="75" y="85" width="6" height="6"/>
+                  <rect x="85" y="85" width="6" height="6"/><rect x="95" y="55" width="6" height="6"/><rect x="105" y="75" width="6" height="6"/>
+                  <rect x="65" y="95" width="6" height="6"/><rect x="75" y="95" width="6" height="6"/><rect x="95" y="95" width="6" height="6"/>
+                  <rect x="105" y="95" width="6" height="6"/>
+                </g>
+              </svg>
+            </div>
+            <div style="font-size:11px;color:#888;margin-bottom:8px">Chave Pix CNPJ</div>
+            <div style="display:flex;align-items:center;gap:8px;justify-content:center">
+              <code id="pixKey" style="background:#f5f5f5;border:1px solid #ddd;border-radius:6px;padding:8px 14px;font-size:13px;color:#1a1a1a;font-family:'Courier New',monospace">00.000.000/0001-00</code>
+              <button onclick="copyPix()" id="copyPixBtn" style="background:#E8610A;color:#fff;border:none;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:12px;font-family:'Sora',sans-serif">Copiar</button>
+            </div>
+            <div style="margin-top:16px;font-size:13px;color:#888;background:#f9f9f9;border-radius:8px;padding:12px">
+              Após o pagamento, <strong>envie o comprovante</strong> via
+              <a href="https://wa.me/5574988226804" target="_blank" style="color:#25D366;font-weight:600">WhatsApp (74) 98822-6804</a>
+            </div>
+            <div class="pix-timer">⏱ Pix expira em <strong id="pixCountdown">10:00</strong></div>
+          </div>
+        </div>
+
+        <!-- Painel CARTÃO -->
+        <div id="pay-card" class="pay-panel" style="display:none">
+          <div class="card-preview">
+            <div>
+              <svg width="28" height="22" viewBox="0 0 28 22"><rect width="28" height="22" rx="4" fill="#d4a843"/><rect x="4" y="4" width="20" height="14" rx="2" fill="none" stroke="#b8902f" stroke-width="1.5"/><line x1="14" y1="4" x2="14" y2="18" stroke="#b8902f" stroke-width="1.5"/><line x1="4" y1="11" x2="24" y2="11" stroke="#b8902f" stroke-width="1.5"/></svg>
+            </div>
+            <div class="card-preview__number" id="cardNumDisplay">•••• •••• •••• ••••</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end">
+              <div><div style="font-size:9px;opacity:.6;margin-bottom:2px">TITULAR</div><div class="card-preview__name" id="cardNameDisplay">SEU NOME</div></div>
+              <div><div style="font-size:9px;opacity:.6;margin-bottom:2px">VALIDADE</div><div class="card-preview__exp" id="cardExpDisplay">MM/AA</div></div>
+              <div style="font-size:24px;font-weight:700;opacity:.8" id="cardBrandIcon">💳</div>
+            </div>
+          </div>
+          <div class="ck-form-grid" style="margin-top:20px">
+            <div class="ck-field ck-field--full"><label>Número do cartão *</label>   <input id="cc-num"     type="text" placeholder="0000 0000 0000 0000" maxlength="19" oninput="maskCard(this)"></div>
+            <div class="ck-field ck-field--full"><label>Nome no cartão *</label>      <input id="cc-name"    type="text" placeholder="NOME COMO NO CARTÃO" style="text-transform:uppercase" oninput="document.getElementById('cardNameDisplay').textContent=this.value.toUpperCase()||'SEU NOME'"></div>
+            <div class="ck-field">              <label>Validade *</label>             <input id="cc-exp"     type="text" placeholder="MM/AA" maxlength="5" oninput="maskExp(this)"></div>
+            <div class="ck-field">              <label>CVV *</label>                 <input id="cc-cvv"     type="text" placeholder="•••" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+            <div class="ck-field ck-field--full"><label>Parcelamento</label>
+              <select id="cc-parcelas">
+                <option value="1">1x sem juros</option><option value="2">2x sem juros</option>
+                <option value="3">3x sem juros</option><option value="4">4x + 1,99% a.m.</option>
+                <option value="6">6x + 1,99% a.m.</option><option value="10">10x + 2,49% a.m.</option>
+                <option value="12">12x + 2,49% a.m.</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#888;margin-top:12px;background:#f9f9f9;border-radius:8px;padding:10px 12px">
+            🔒 Seus dados são criptografados com SSL.
+          </div>
+        </div>
+
+        <!-- Painel BOLETO -->
+        <div id="pay-boleto" class="pay-panel" style="display:none">
+          <div style="text-align:center;padding:24px 0">
+            <div style="font-size:48px;margin-bottom:12px">🧾</div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:8px">Pagamento por Boleto Bancário</div>
+            <div style="font-size:13px;color:#888;max-width:320px;margin:0 auto 20px">Vencimento em <strong>3 dias úteis</strong>. Confirmação em até 2 dias úteis após o pagamento.</div>
+            <div style="background:#fff8f4;border:1px solid #F0997B;border-radius:10px;padding:16px;max-width:360px;margin:0 auto;text-align:left">
+              <div style="font-size:12px;color:#888;margin-bottom:4px">Linha digitável (simulada)</div>
+              <div style="font-size:12px;font-family:'Courier New',monospace;color:#1a1a1a;word-break:break-all;line-height:1.6">23793.38128 60007.827136 94000.063305 6 97300000012490</div>
+            </div>
+            <div style="margin-top:16px;font-size:12px;color:#aaa">⚠️ Ambiente de demonstração. Nenhuma cobrança real será efetuada.</div>
+          </div>
+        </div>
+
+        <!-- Painel WHATSAPP -->
+        <div id="pay-whatsapp" class="pay-panel" style="display:none">
+          <div style="text-align:center;padding:16px 0 20px">
+            <div style="width:72px;height:72px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.556 4.122 1.528 5.854L0 24l6.335-1.652A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.652-.492-5.187-1.355l-.372-.22-3.762.981.999-3.671-.243-.384A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+            </div>
+            <div style="font-size:17px;font-weight:700;margin-bottom:8px">Combinar pelo WhatsApp</div>
+            <div style="font-size:13px;color:#666;max-width:340px;margin:0 auto 20px;line-height:1.6">Seus dados e o resumo do pedido serão enviados direto para nossa equipe. Combinamos a forma de pagamento com você!</div>
+            <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:14px 16px;max-width:360px;margin:0 auto;text-align:left">
+              <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:8px">O que acontece ao confirmar:</div>
+              <div style="font-size:13px;color:#166534;display:flex;flex-direction:column;gap:6px">
+                <div>✓ Seus dados são enviados ao atendente</div>
+                <div>✓ Recebe confirmação em minutos</div>
+                <div>✓ Combina: Pix, transferência ou dinheiro</div>
+                <div>✓ Atendimento personalizado</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegação -->
+        <div class="ck-step__nav" style="display:flex;gap:10px">
+          <button class="btn btn--gray" onclick="goStep(1)">← Endereço</button>
+          <button id="confirmBtn" class="btn btn--primary btn--lg" style="flex:1" onclick="handleConfirm()">Confirmar pedido →</button>
+        </div>
+      </div>
+
+      <!-- Passo 3 — Confirmação -->
+      <div id="ck-step3" class="ck-step" style="display:none;text-align:center">
+        <div style="padding:24px 0">
+          <div class="order-success-icon">✓</div>
+          <h2 style="font-size:22px;font-weight:700;margin-bottom:8px">Pedido confirmado!</h2>
+          <div style="font-size:15px;color:#888;margin-bottom:4px">Número: <strong id="orderNumber" style="color:#E8610A">#0000</strong></div>
+          <div style="font-size:13px;color:#aaa;margin-bottom:28px" id="orderDateTxt"></div>
+          <div id="orderSummaryBox" style="background:#f9f9f9;border-radius:12px;padding:16px;text-align:left;margin-bottom:20px"></div>
+          <div id="payMethodConfirm" style="margin-bottom:20px"></div>
+          <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:16px;margin-bottom:20px;text-align:left">
+            <div style="font-size:13px;font-weight:600;color:#2e7d32;margin-bottom:4px">📦 Previsão de entrega</div>
+            <div style="font-size:13px;color:#388e3c">3 a 5 dias úteis para Petrolina e região</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a href="https://wa.me/5574988226804" target="_blank" class="btn btn--whatsapp btn--full" style="text-decoration:none;padding:12px">
+              💬 Acompanhar pelo WhatsApp
+            </a>
+            <button class="btn btn--outline btn--full" style="padding:12px" onclick="goToStore();clearCart()">
+              ← Continuar comprando
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /coluna principal -->
+
+    <!-- Coluna lateral — resumo do pedido -->
+    <div id="checkoutSidebar">
+      <div class="ck-sidebar-inner">
+        <div style="font-size:15px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #eee">Resumo do pedido</div>
+        <div id="ckSidebarItems"></div>
+        <div style="border-top:1px solid #eee;margin-top:12px;padding-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:6px"><span>Subtotal</span><span id="ckSubtotal">R$ 0,00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#16a34a;margin-bottom:6px"><span>Entrega</span><span>Grátis</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid #eee">
+            <span>Total</span><span style="color:#E8610A" id="ckTotal">R$ 0,00</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:#bbb;text-align:center;line-height:1.5">🔒 Compra 100% segura &nbsp;|&nbsp; Dados criptografados</div>
+      </div>
+    </div>
+
+  </div><!-- /checkoutGrid -->
+</div><!-- /checkoutPage -->
+
+<!-- ════════════════════════════════════════════
+     ADMIN PAGE
+════════════════════════════════════════════ -->
+<div id="adminPage" class="admin-page">
+
+  <div class="admin-header">
+    <div class="admin-header__logo"><span>JM</span> PET <span class="admin-header__sub">/ Painel Administrativo</span></div>
+    <div class="admin-header__actions">
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <span style="font-size:12px;color:#aaa">💾 Banco de dados local</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="db-storage-bar-track"><div id="dbStorageBar" class="db-storage-bar-fill"></div></div>
+          <span style="font-size:10px;color:#666" id="dbStorageKb">—</span>
+        </div>
+      </div>
+      <span>👤 Administrador</span>
+      <button class="admin-header__btn" onclick="exitAdmin()">← Voltar à loja</button>
+      <button class="admin-header__btn admin-header__btn--reset" onclick="confirmResetDB()">🗑 Resetar DB</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <div class="admin-tab admin-tab--active" onclick="switchAdminTab('dashboard', this)">📊 Dashboard</div>
+    <div class="admin-tab"                   onclick="switchAdminTab('products',  this)">📦 Produtos</div>
+    <div class="admin-tab"                   onclick="switchAdminTab('orders',    this)">🧾 Pedidos</div>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- Aba: Dashboard -->
+    <div id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-card__label">Faturamento (mês)</div>  <div class="kpi-card__value u-orange" id="kpi-revenue">—</div><div class="kpi-card__delta kpi-card__delta--up">↑ +12% vs mês anterior</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Pedidos (mês)</div>      <div class="kpi-card__value" id="kpi-orders">—</div>           <div class="kpi-card__delta kpi-card__delta--up">↑ +8 pedidos</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Produtos ativos</div>    <div class="kpi-card__value" id="kpi-products">—</div>          <div class="kpi-card__delta kpi-card__delta--muted">Total em catálogo</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Ticket médio</div>       <div class="kpi-card__value" id="kpi-ticket">—</div>            <div class="kpi-card__delta kpi-card__delta--up">↑ +R$ 5,20</div></div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3 class="chart-card__title">Vendas — últimos 7 dias</h3>
+          <div style="font-size:11px;color:#bbb;margin-bottom:10px">Valores em R$</div>
+          <div class="bar-chart" id="salesBarChart"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-card__title">Vendas por categoria</h3>
+          <div class="donut-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110" id="donutSvg"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-card__header"><h3>Pedidos recentes</h3><span style="font-size:12px;color:#888">Últimos 10</span></div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>#</th><th>Cliente</th><th>Produtos</th><th>Total</th><th>Data</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba: Produtos -->
+    <div id="tab-products" style="display:none">
+      <div class="add-product-form">
+        <h3 class="add-product-form__title">➕ Adicionar novo produto</h3>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-group__label">Nome do produto *</label>  <input class="form-group__input" type="text"    id="f-name"  placeholder="Ex: Ração Premium Dog 15kg"></div>
+          <div class="form-group"><label class="form-group__label">Categoria *</label>
+            <select class="form-group__select" id="f-cat">
+              <option value="">Selecione...</option>
+              <option value="caes">🐶 Cães</option><option value="gatos">🐱 Gatos</option>
+              <option value="passaros">🐦 Pássaros</option><option value="medicamentos">💊 Medicamentos</option>
+              <option value="higiene">🧴 Higiene</option><option value="agro">🌾 Agro</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-group__label">Preço (R$) *</label>      <input class="form-group__input" type="number"  id="f-price" placeholder="0,00" step="0.01" min="0"></div>
+          <div class="form-group"><label class="form-group__label">Estoque inicial</label>   <input class="form-group__input" type="number"  id="f-stock" placeholder="0" min="0" value="10"></div>
+          <div class="form-group form-group--full"><label class="form-group__label">Descrição</label>  <textarea class="form-group__textarea" id="f-desc" placeholder="Descrição do produto..."></textarea></div>
+          <div class="form-group form-group--full">
+            <label class="form-group__label">Imagem do produto</label>
+            <div class="img-upload-area" id="imgUploadArea" onclick="document.getElementById('f-img').click()">
+              <div id="imgUploadPlaceholder">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+                <div style="font-size:13px;color:#888;margin-top:8px">Clique para selecionar uma imagem</div>
+                <div style="font-size:11px;color:#bbb;margin-top:4px">JPG, PNG ou WEBP — máx. 5 MB</div>
+              </div>
+              <img id="imgPreview" src="" alt="" style="display:none;max-height:160px;max-width:100%;border-radius:8px;object-fit:contain">
+            </div>
+            <input type="file" id="f-img" accept="image/*" style="display:none" onchange="previewImage(this)">
+            <button id="clearImgBtn" onclick="clearImage()" style="display:none;margin-top:6px;background:none;border:1px solid #fca5a5;color:#dc2626;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:'Sora',sans-serif">✕ Remover imagem</button>
+          </div>
+          <div class="form-group form-group--full">
+            <label class="form-group__label">Ícone (usado quando não há imagem)</label>
+            <div class="icon-picker" id="iconPicker"></div>
+          </div>
+        </div>
+        <div class="form-success" id="formSuccess">✓ Produto adicionado com sucesso!</div>
+        <div class="form-actions">
+          <button class="btn btn--primary" onclick="addProduct()">💾 Salvar produto</button>
+          <button class="btn btn--gray"    onclick="clearForm()">Limpar</button>
+        </div>
+      </div>
+      <div class="admin-products-header">
+        <h2>Catálogo (<span id="adminProdCount">0</span>)</h2>
+        <input type="text" id="adminSearch" placeholder="Buscar produto..." oninput="renderAdminProducts()"
+          style="border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Sora',sans-serif;outline:none;width:220px">
+      </div>
+      <div class="admin-products-grid" id="adminProductsGrid"></div>
+    </div>
+
+    <!-- Aba: Pedidos -->
+    <div id="tab-orders" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <h2 style="font-size:18px;font-weight:700">Todos os pedidos</h2>
+        <select id="orderFilter" onchange="renderOrdersTable()"
+          style="border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Sora',sans-serif;outline:none">
+          <option value="todos">Todos os status</option>
+          <option value="Pago">Pago</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>#</th><th>Cliente</th><th>Tel.</th><th>Produtos</th><th>Total</th><th>Data</th><th>Status</th><th>Ação</th></tr></thead>
+          <tbody id="allOrdersBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /adminPage -->
+
+<!-- ════════════════════════════════════════════
+     MODAIS GLOBAIS
+════════════════════════════════════════════ -->
+
+<!-- Modal: Gerenciar Estoque -->
+<div class="modal-overlay" id="stockModalOverlay">
+  <div class="modal modal--stock">
+    <h3 class="modal__title" id="stockModalTitle">Gerenciar Estoque</h3>
+    <div class="modal__sub" id="stockModalSub"></div>
+    <div id="stockModalStats"></div>
+    <div class="modal__edit-row">
+      <input type="number" id="stockNewVal" placeholder="Novo valor de estoque" min="0">
+      <button class="btn btn--primary" onclick="saveStock()">Salvar</button>
+    </div>
+    <button onclick="closeStockModal()"
+      style="width:100%;margin-top:10px;background:none;border:none;font-size:13px;color:#888;cursor:pointer;font-family:'Sora',sans-serif">
+      Cancelar
+    </button>
+  </div>
+</div>
+
+<!-- Modal: Excluir Produto -->
+<div class="modal-overlay" id="delModalOverlay">
+  <div class="modal modal--delete">
+    <div class="modal__icon">🗑️</div>
+    <h3 class="modal__title">Excluir produto?</h3>
+    <div class="modal__body"><p id="delModalText">Esta ação não pode ser desfeita.</p></div>
+    <div class="modal__actions">
+      <button class="btn btn--gray" style="flex:1;padding:11px" onclick="closeDelModal()">Cancelar</button>
+      <button class="btn btn--danger" style="flex:1;padding:11px;font-size:14px" onclick="confirmDelete()">Sim, excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Resetar Banco de Dados -->
+<div class="modal-overlay" id="resetDbOverlay">
+  <div class="modal modal--reset">
+    <div class="modal__icon">⚠️</div>
+    <h3 class="modal__title">Resetar banco de dados?</h3>
+    <div class="modal__body"><p>Isso apagará <strong>todos os produtos, pedidos e imagens</strong> e restaurará os dados de fábrica. Irreversível.</p></div>
+    <div class="modal__actions">
+      <button class="btn btn--gray" style="flex:1;padding:11px" onclick="document.getElementById('resetDbOverlay').classList.remove('modal-overlay--show')">Cancelar</button>
+      <button class="btn btn--danger" style="flex:1;padding:11px;font-size:14px" onclick="resetDB()">Sim, resetar tudo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast: Armazenamento cheio -->
+<div class="db-toast" id="dbWarning">
+  ⚠️ Armazenamento quase cheio. Considere remover imagens grandes.
+  <button class="db-toast__close" onclick="document.getElementById('dbWarning').classList.remove('db-toast--show')">✕</button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     JS MODULES (ordem importa: db → store → admin → checkout)
+════════════════════════════════════════════ -->
+<script src="js/db.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/checkout.js"></script>
+
+<!-- ── Bootstrap ── -->
+<script>
+  dbInit();            // seed inicial do banco
+  cart = dbGetCart();  // restaura carrinho salvo
+  renderProducts();
+  renderCart();
+</script>
+
+</body>
+</html>
